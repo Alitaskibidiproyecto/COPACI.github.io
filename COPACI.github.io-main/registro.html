@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - COPACI</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <header>
+        <h1>COPACI</h1>
+        <p>Consejo de Participación Ciudadana</p>
+    </header>
+
+    <section id="bienvenida">
+        <h2>Registro</h2>
+        <p>Crea tu cuenta para acceder a tu panel correspondiente.</p>
+    </section>
+
+    <main>
+        <section id="login">
+            <h2>Crear Cuenta</h2>
+            <form id="f_reg" action="registro.php" method="POST">
+                <label for="rol">Selecciona tu rol:</label>
+                <select id="rol" name="rol" required>
+                    <option value="">-- Elige una opción --</option>
+                    <option value="admin">Administrador</option>
+                    <option value="copaci">COPACI</option>
+                    <option value="ciudadano">Ciudadano</option>
+                </select>
+
+                <label for="nombre">Nombre completo:</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+
+                <label for="correo">Correo electrónico:</label>
+                <input type="email" id="correo" name="correo" placeholder="Tu correo" required>
+
+                <label for="clave">Contraseña:</label>
+                <input type="password" id="clave" name="clave" placeholder="Crea una contraseña" required>
+
+                <div class="botones">
+                    <button type="submit">Registrar</button>
+                    <button type="reset">Limpiar</button>
+                </div>
+            </form>
+
+            <p id="msg"></p>
+            <p class="registro_link">¿Ya tienes cuenta? <a href="index.html">Inicia sesión</a></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>COPACI - Consejo de Participación Ciudadana</p>
+        <p>© 2025</p>
+    </footer>
+
+    <script>
+        // Envía los datos de registro a registro.php y muestra el resultado
+        function enviar_reg(e) {
+            e.preventDefault();
+            let rol = document.getElementById("rol").value;
+            let nom = document.getElementById("nombre").value.trim();
+            let cor = document.getElementById("correo").value.trim();
+            let cla = document.getElementById("clave").value.trim();
+            let msg = document.getElementById("msg");
+
+            if (!rol || !nom || !cor || !cla) {
+                msg.textContent = "Completa todos los campos.";
+                return;
+            }
+
+            let fd = new FormData();
+            fd.append("rol", rol);
+            fd.append("nombre", nom);
+            fd.append("correo", cor);
+            fd.append("clave", cla);
+
+            fetch("registro.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    msg.textContent = res.msg;
+                    if (res.ok) document.getElementById("f_reg").reset();
+                });
+        }
+
+        document.getElementById("f_reg").addEventListener("submit", enviar_reg);
+    </script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel COPACI - Consejo de Participación Ciudadana</title>
+    <link rel="stylesheet" href="css/copaciverdadero.css">
+</head>
+<body>
+    <header>
+        <h1>COPACI</h1>
+        <p>Panel del Consejo de Participación Ciudadana</p>
+        <nav>
+            <ul>
+                <li><a href="#opiniones">Opiniones</a></li>
+                <li><a href="#eventos">Solicitud de Eventos</a></li>
+                <li><a href="#avisos">Avisos</a></li>
+                <li><a href="#informes">Informes</a></li>
+                <li><a href="#documentos">Documentos</a></li>
+                <li><a href="#reportes">Reportes</a></li>
+                <li><a href="#membresia">Membresía</a></li>
+            </ul>
+        </nav>
+        <a href="index.html"><button type="button">CERRAR SESIÓN</button></a>
+    </header>
+
+    <main>
+        <h2>Bienvenido, COPACI</h2>
+        <p>Desde aquí puedes responder a los ciudadanos y gestionar la información de tu comunidad.</p>
+
+        <section id="opiniones">
+            <h3>Opiniones y Comentarios</h3>
+            <p>Revisa y responde las opiniones enviadas por los ciudadanos.</p>
+            <button type="button" onclick="ver_op_cop()">Ver opiniones recibidas</button>
+            <div id="listaOpinionesCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="eventos">
+            <h3>Solicitud de Eventos</h3>
+            <p>Solicita la realización de eventos para tu comunidad.</p>
+            <form id="formEvento" style="max-width: 500px; margin-bottom: 20px;">
+                <label for="nombreEvento">Nombre del evento:</label><br>
+                <input type="text" id="nombreEvento" placeholder="Ej. Feria de la Salud" required style="padding: 8px; width: 100%; border: 2px solid #1a4d1a; border-radius: 6px; margin-bottom: 10px;">
+                <label for="fechaEvento">Fecha propuesta:</label><br>
+                <input type="date" id="fechaEvento" required style="padding: 8px; width: 100%; border: 2px solid #1a4d1a; border-radius: 6px; margin-bottom: 10px;">
+                <label for="descEvento">Descripción del evento:</label><br>
+                <textarea id="descEvento" placeholder="Describe de qué trata el evento..." required style="padding: 8px; width: 100%; border: 2px solid #1a4d1a; border-radius: 6px; margin-bottom: 10px; height: 60px;"></textarea>
+                <button type="submit">Nueva solicitud de evento</button>
+            </form>
+            <button type="button" onclick="ver_ev_cop()">Ver estado de solicitudes</button>
+            <div id="listaEventosCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="avisos">
+            <h3>Avisos a la Comunidad</h3>
+            <p>Publica avisos importantes o consulta los avisos registrados.</p>
+            <div style="background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #a7e8a7; margin-bottom: 20px;">
+                <h4>Publicar nuevo aviso</h4>
+                <input type="text" id="tituloAvisoCopaci" placeholder="Título del aviso" style="padding: 8px; width: 100%; margin-bottom: 10px; border: 1px solid #1a4d1a; border-radius: 4px;">
+                <textarea id="contenidoAvisoCopaci" placeholder="Escribe el mensaje del aviso aquí..." style="padding: 8px; width: 100%; height: 60px; margin-bottom: 10px; border: 1px solid #1a4d1a; border-radius: 4px;"></textarea>
+                <button type="button" onclick="pub_av_cop()">Publicar aviso</button>
+            </div>
+            <button type="button" onclick="ver_av_cop()">Ver todos los avisos</button>
+            <div id="listaAvisosCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="informes">
+            <h3>Redacción de Informes</h3>
+            <p>Crea un informe, fírmalo y guárdalo en la base de datos.</p>
+            <form id="formInforme" style="max-width: 500px; margin-bottom: 20px;">
+                <label for="tituloInforme">Título del Informe:</label><br>
+                <input type="text" id="tituloInforme" required style="padding: 8px; width: 100%; border: 2px solid #1a4d1a; border-radius: 6px; margin-bottom: 10px;">
+                <label for="contenidoInforme">Contenido del Informe:</label><br>
+                <textarea id="contenidoInforme" required style="padding: 8px; width: 100%; border: 2px solid #1a4d1a; border-radius: 6px; margin-bottom: 10px; height: 80px;"></textarea>
+                <button type="button" onclick="abrir_firma_inf()">Firmar Informe</button>
+                <p id="estadoFirma" style="color: red; font-size: 0.9rem;">* Debes firmar el informe antes de enviarlo.</p>
+                <button type="submit">Guardar Informe</button>
+            </form>
+            <button type="button" onclick="ver_inf_cop()">Ver informes guardados</button>
+            <div id="listaInformesCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="documentos">
+            <h3>Consulta de Trámites</h3>
+            <p>Revisa los trámites solicitados por los ciudadanos en la base de datos.</p>
+            <button type="button" onclick="ver_tram_cop()">Ver trámites registrados</button>
+            <input type="text" id="inputBuscarCopaci" onkeyup="filtrar_tram_cop()" placeholder="Buscar por ciudadano..." style="padding: 8px; width: 100%; max-width: 300px; border: 1px solid #1a4d1a; border-radius: 4px; margin-top: 10px;">
+            <div id="listaTramitesCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="reportes">
+            <h3>Reportes Ciudadanos</h3>
+            <p>Consulta los reportes enviados por los vecinos desde MySQL.</p>
+            <button type="button" onclick="ver_rep_cop()">Ver todos los reportes</button>
+            <div id="listaReportesCopaci" style="margin-top: 20px;"></div>
+        </section>
+
+        <section id="membresia">
+            <h3>Gestión de Membresías y Cupones</h3>
+            <p>Consulta membresías registradas y publica cupones para ciudadanos.</p>
+            <button type="button" onclick="ver_mem_cop()">Ver Membresías</button>
+            <button type="button" onclick="toggle_cup_cop()">Publicar Nuevo Cupón</button>
+            <button type="button" onclick="ver_cup_cop()">Ver Cupones</button>
+
+            <div id="formCuponCopaci" style="display: none; background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #a7e8a7; margin-top: 15px;">
+                <h4>Crear Cupón de Descuento</h4>
+                <input type="text" id="tituloCuponCopaci" placeholder="Ej. 10% de descuento en Tortillería" style="padding: 8px; width: 100%; margin-bottom: 10px; border: 1px solid #1a4d1a; border-radius: 4px;">
+                <input type="text" id="tiendaCuponCopaci" placeholder="Nombre de la tienda" style="padding: 8px; width: 100%; margin-bottom: 10px; border: 1px solid #1a4d1a; border-radius: 4px;">
+                <button type="button" onclick="pub_cup_cop()">Publicar Cupón</button>
+            </div>
+
+            <div id="listaMembresiasCopaci" style="margin-top: 20px;"></div>
+            <div id="listaCuponesCopaci" style="margin-top: 20px;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>COPACI - Panel del Consejo de Participación Ciudadana</p>
+        <p>© 2025</p>
+    </footer>
+
+    <div id="modalFirmaInforme" class="modal">
+        <div class="modal-content">
+            <h3>Firmar Informe</h3>
+            <p style="color: #666; font-size: 0.9rem;">Dibuja tu firma electrónica con el mouse.</p>
+            <canvas id="lienzoFirmaCopaci" width="400" height="200"></canvas>
+            <div>
+                <button type="button" onclick="limpiar_lienzo_cop()">Limpiar</button>
+                <button type="button" onclick="guardar_firma_inf()">Guardar Firma</button>
+                <button type="button" onclick="cerrar_firma_inf()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let firma_b64 = "";
+        let ops_cache = [];
+        const lienzo = document.getElementById("lienzoFirmaCopaci");
+        const ctx = lienzo.getContext("2d");
+        let dibujando = false;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#1a4d1a";
+
+        // Abre el modal para dibujar la firma del informe
+        function abrir_firma_inf() {
+            document.getElementById("modalFirmaInforme").style.display = "flex";
+        }
+
+        // Limpia el lienzo de firma del informe
+        function limpiar_lienzo_cop() {
+            ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        }
+
+        // Cierra el modal de firma del informe
+        function cerrar_firma_inf() {
+            document.getElementById("modalFirmaInforme").style.display = "none";
+            limpiar_lienzo_cop();
+        }
+
+        // Guarda la firma en Base64 para adjuntarla al informe
+        function guardar_firma_inf() {
+            firma_b64 = lienzo.toDataURL("image/png");
+            let est = document.getElementById("estadoFirma");
+            est.textContent = "✅ Informe firmado correctamente.";
+            est.style.color = "green";
+            cerrar_firma_inf();
+        }
+
+        // Consulta opiniones desde MySQL y permite responderlas
+        function ver_op_cop() {
+            let box = document.getElementById("listaOpinionesCopaci");
+            fetch("copaci_api.php?accion=listar&tabla=opiniones")
+                .then(r => r.json())
+                .then(ops => {
+                    ops_cache = ops;
+                    box.innerHTML = ops.length ? ops.map((o, i) => `
+                        <div class="tarjeta_cop">
+                            <h4>${o.autor}</h4>
+                            <p>"${o.texto}"</p>
+                            <p><strong>Respuesta:</strong> ${o.respuesta || "<em>Sin respuesta aún</em>"}</p>
+                            <input type="text" id="resp_op_${i}" value="${o.respuesta || ""}" placeholder="Escribe respuesta..." style="padding: 6px; width: 70%; border: 1px solid #1a4d1a; border-radius: 4px;">
+                            <button type="button" onclick="guardar_resp_op(${i})">Guardar respuesta</button>
+                        </div>
+                    `).join("") : "<p>No hay opiniones recibidas.</p>";
+                });
+        }
+
+        // Envía la respuesta de una opinión a MySQL
+        function guardar_resp_op(idx) {
+            let op = ops_cache[idx];
+            let txt = document.getElementById(`resp_op_${idx}`).value.trim();
+            if (!op || !txt) return alert("Escribe una respuesta.");
+            let fd = new FormData();
+            fd.append("accion", "responder_opinion");
+            fd.append("id", op.id);
+            fd.append("respuesta", txt);
+            fetch("copaci_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    alert(res.msg);
+                    ver_op_cop();
+                });
+        }
+
+        // Consulta los eventos guardados en MySQL
+        function ver_ev_cop() {
+            let box = document.getElementById("listaEventosCopaci");
+            fetch("copaci_api.php?accion=listar&tabla=eventos")
+                .then(r => r.json())
+                .then(evs => {
+                    box.innerHTML = evs.length ? evs.map(e => `
+                        <div class="tarjeta_cop">
+                            <h4>Evento: ${e.nombre}</h4>
+                            <p><strong>Fecha:</strong> ${e.fecha} | <strong>Solicita:</strong> ${e.solicitante}</p>
+                            <p>${e.descripcion}</p>
+                        </div>
+                    `).join("") : "<p>No hay eventos registrados aún.</p>";
+                });
+        }
+
+        // Publica un aviso desde COPACI en la tabla avisos
+        function pub_av_cop() {
+            let tit = document.getElementById("tituloAvisoCopaci").value.trim();
+            let con = document.getElementById("contenidoAvisoCopaci").value.trim();
+            if (!tit || !con) return alert("Llena título y contenido.");
+            let fd = new FormData();
+            fd.append("tipo", "aviso");
+            fd.append("titulo", tit);
+            fd.append("contenido", con);
+            fd.append("autor", "COPACI");
+            fetch("guardar_admin.php", { method: "POST", body: fd })
+                .then(r => r.text())
+                .then(msg => {
+                    alert(msg);
+                    document.getElementById("tituloAvisoCopaci").value = "";
+                    document.getElementById("contenidoAvisoCopaci").value = "";
+                    ver_av_cop();
+                });
+        }
+
+        // Consulta avisos desde MySQL
+        function ver_av_cop() {
+            let box = document.getElementById("listaAvisosCopaci");
+            fetch("ver_admin_json.php?tabla=avisos")
+                .then(r => r.json())
+                .then(avs => {
+                    box.innerHTML = avs.length ? avs.map(a => `
+                        <div class="tarjeta_cop">
+                            <strong>Publicado por: ${a.autor || "Admin"}</strong>
+                            <h4>${a.titulo}</h4>
+                            <p><small>${a.fecha || ""}</small></p>
+                            <p>${a.contenido}</p>
+                        </div>
+                    `).join("") : "<p>No hay avisos publicados aún.</p>";
+                });
+        }
+
+        // Consulta informes guardados en MySQL con su firma en Base64
+        function ver_inf_cop() {
+            let box = document.getElementById("listaInformesCopaci");
+            fetch("copaci_api.php?accion=listar&tabla=informes")
+                .then(r => r.json())
+                .then(infs => {
+                    box.innerHTML = infs.length ? infs.map(i => `
+                        <div class="tarjeta_cop">
+                            <h4>${i.titulo}</h4>
+                            <p><strong>Fecha:</strong> ${i.fecha}</p>
+                            <p>${i.contenido}</p>
+                            ${i.firma ? `<img src="${i.firma}" alt="Firma" style="max-height: 60px;">` : ""}
+                        </div>
+                    `).join("") : "<p>No hay informes guardados.</p>";
+                });
+        }
+
+        // Consulta trámites guardados en MySQL
+        function ver_tram_cop() {
+            let box = document.getElementById("listaTramitesCopaci");
+            fetch("copaci_api.php?accion=listar&tabla=tramites")
+                .then(r => r.json())
+                .then(trs => {
+                    box.innerHTML = trs.length ? trs.map(t => `
+                        <div class="tarjeta_cop tramite-card-copaci" data-nombre="${t.ciudadano.toLowerCase()}">
+                            <h4>Folio: ${t.folio}</h4>
+                            <p><strong>Solicitante:</strong> ${t.ciudadano} | <strong>Tipo:</strong> ${t.tipo}</p>
+                            <p><strong>Fecha:</strong> ${t.fecha}</p>
+                        </div>
+                    `).join("") : "<p>No hay trámites registrados.</p>";
+                });
+        }
+
+        // Filtra trámites por nombre del ciudadano
+        function filtrar_tram_cop() {
+            let q = document.getElementById("inputBuscarCopaci").value.toLowerCase();
+            document.querySelectorAll(".tramite-card-copaci").forEach(el => {
+                el.style.display = el.getAttribute("data-nombre").includes(q) ? "block" : "none";
+            });
+        }
+
+        // Consulta reportes desde ver_reportes_json.php
+        function ver_rep_cop() {
+            let box = document.getElementById("listaReportesCopaci");
+            fetch("ver_reportes_json.php")
+                .then(r => r.json())
+                .then(reps => {
+                    box.innerHTML = reps.length ? reps.map(r => `
+                        <div class="tarjeta_cop">
+                            <h4>#${r.id} - ${r.nombre}</h4>
+                            <p><strong>Correo:</strong> ${r.correo} | <strong>Fecha:</strong> ${r.fecha}</p>
+                            <p>${r.descripcion}</p>
+                            ${r.firma ? `<img src="${r.firma}" alt="Firma" style="max-height: 60px;">` : ""}
+                        </div>
+                    `).join("") : "<p>No hay reportes registrados.</p>";
+                });
+        }
+
+        // Consulta membresías registradas en MySQL
+        function ver_mem_cop() {
+            let box = document.getElementById("listaMembresiasCopaci");
+            fetch("copaci_api.php?accion=listar&tabla=membresias")
+                .then(r => r.json())
+                .then(mems => {
+                    box.innerHTML = mems.length ? mems.map(m => `
+                        <div class="tarjeta_cop">
+                            <h4>${m.ciudadano} (${m.correo})</h4>
+                            <p><strong>Folio:</strong> ${m.folio} | <strong>Fecha:</strong> ${m.fecha}</p>
+                        </div>
+                    `).join("") : "<p>No hay membresías registradas.</p>";
+                });
+        }
+
+        // Muestra u oculta el formulario de cupones
+        function toggle_cup_cop() {
+            let f = document.getElementById("formCuponCopaci");
+            f.style.display = f.style.display === "none" ? "block" : "none";
+        }
+
+        // Publica un cupón en la tabla cupones
+        function pub_cup_cop() {
+            let tit = document.getElementById("tituloCuponCopaci").value.trim();
+            let tie = document.getElementById("tiendaCuponCopaci").value.trim();
+            if (!tit || !tie) return alert("Llena cupón y tienda.");
+            let fd = new FormData();
+            fd.append("tipo", "cupon");
+            fd.append("folio", "CUP-" + Date.now().toString().slice(-5));
+            fd.append("titulo", tit);
+            fd.append("tienda", tie);
+            fetch("guardar_admin.php", { method: "POST", body: fd })
+                .then(r => r.text())
+                .then(msg => {
+                    alert(msg);
+                    document.getElementById("tituloCuponCopaci").value = "";
+                    document.getElementById("tiendaCuponCopaci").value = "";
+                    ver_cup_cop();
+                });
+        }
+
+        // Consulta cupones activos desde MySQL
+        function ver_cup_cop() {
+            let box = document.getElementById("listaCuponesCopaci");
+            fetch("ver_admin_json.php?tabla=cupones")
+                .then(r => r.json())
+                .then(cups => {
+                    box.innerHTML = cups.length ? cups.map(c => `
+                        <div class="tarjeta_cop">
+                            <strong>${c.titulo}</strong> - ${c.tienda}
+                            ${c.folio ? `<br><small>Folio: ${c.folio}</small>` : ""}
+                        </div>
+                    `).join("") : "<p>No hay cupones registrados.</p>";
+                });
+        }
+
+        lienzo.addEventListener("mousedown", (e) => { dibujando = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+        lienzo.addEventListener("mousemove", (e) => { if (dibujando) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } });
+        window.addEventListener("mouseup", () => { dibujando = false; });
+
+        document.getElementById("formEvento").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let fd = new FormData();
+            fd.append("accion", "guardar_evento");
+            fd.append("nombre", document.getElementById("nombreEvento").value.trim());
+            fd.append("fecha", document.getElementById("fechaEvento").value);
+            fd.append("descripcion", document.getElementById("descEvento").value.trim());
+            fetch("copaci_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    alert(res.msg);
+                    if (res.ok) {
+                        document.getElementById("formEvento").reset();
+                        ver_ev_cop();
+                    }
+                });
+        });
+
+        document.getElementById("formInforme").addEventListener("submit", function(e) {
+            e.preventDefault();
+            if (!firma_b64) return alert("Debes firmar el informe antes de guardarlo.");
+            let fd = new FormData();
+            fd.append("accion", "guardar_informe");
+            fd.append("titulo", document.getElementById("tituloInforme").value.trim());
+            fd.append("contenido", document.getElementById("contenidoInforme").value.trim());
+            fd.append("firma", firma_b64);
+            fd.append("fecha", new Date().toISOString().slice(0, 10));
+            fetch("copaci_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    alert(res.msg);
+                    if (res.ok) {
+                        document.getElementById("formInforme").reset();
+                        firma_b64 = "";
+                        document.getElementById("estadoFirma").textContent = "* Debes firmar el informe antes de enviarlo.";
+                        document.getElementById("estadoFirma").style.color = "red";
+                        ver_inf_cop();
+                    }
+                });
+        });
+    </script>
+</body>
+</html>

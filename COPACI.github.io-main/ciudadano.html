@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Ciudadano - COPACI</title>
+    <link rel="stylesheet" href="css/ciudadano.css">
+</head>
+<body>
+    <header>
+        <h1>COPACI</h1>
+        <p>Panel del Ciudadano</p>
+        <nav>
+            <ul>
+                <li><a href="#opiniones">Opiniones</a></li>
+                <li><a href="#documentos">Trámites</a></li>
+                <li><a href="#reportes">Reportes</a></li>
+                <li><a href="#eventos">Eventos</a></li>
+                <li><a href="#avisos">Avisos</a></li>
+                <li><a href="#membresia">Membresía</a></li>
+            </ul>
+        </nav>
+        <a href="index.html"><button type="button">CERRAR SESIÓN</button></a>
+    </header>
+
+    <main>
+        <div id="espacioAnuncio" class="anuncio" style="display: none;">
+            📢 ¡Hazte Miembro del COPACI y obtén cupones y atención prioritaria!
+        </div>
+
+        <h2 id="saludoBienvenida">Bienvenido, Ciudadano</h2>
+        <p>Desde aquí puedes enviar tus opiniones, reportes y consultar la información de tu comunidad.</p>
+
+        <section id="membresia">
+            <h3>Membresía del COPACI</h3>
+            <p>Únete al consejo, apoya a tu comunidad y obtén beneficios exclusivos.</p>
+            <div id="panelMembresiaCiudadano">
+                <button type="button" onclick="solicitar_mem()" id="btnSolicitar">Solicitar membresía</button>
+                <button type="button" onclick="ver_mem()">Ver mi membresía y cupones</button>
+                <div id="vistaMembresia" style="margin-top: 20px;"></div>
+            </div>
+        </section>
+
+        <section id="opiniones">
+            <h3>Opiniones y Comentarios</h3>
+            <p>Envía tus opiniones o comentarios dirigidos al COPACI.</p>
+            <form id="formOpinion" style="text-align: left; max-width: 500px; margin: 0 auto 20px auto;">
+                <label for="textoOpinion">Tu opinión:</label>
+                <textarea id="textoOpinion" required style="padding: 8px; width: 100%; font-family: 'Times New Roman'; border: 2px solid #1a2e4d; border-radius: 6px; height: 80px;" placeholder="Escribe aquí tu comentario para el COPACI..."></textarea>
+                <br><br>
+                <button type="submit">Enviar opinión</button>
+            </form>
+            <p id="mensajeOpinion" style="font-weight: bold; color: green;"></p>
+            <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                <h4>Mis opiniones anteriores:</h4>
+                <div id="listaOpinionesCiudadano"></div>
+            </div>
+        </section>
+
+        <section id="documentos">
+            <h3>Trámite de Documentos</h3>
+            <p>Selecciona el tipo de documento que necesitas y genera tu solicitud.</p>
+            <select id="tipoDocumento" style="padding: 8px; font-family: 'Times New Roman'; margin-bottom: 10px; width: 100%; max-width: 300px; border: 2px solid #1a2e4d; border-radius: 6px;">
+                <option value="Constancia de Residencia">Constancia de Residencia</option>
+                <option value="Constancia de Buena Conducta">Constancia de Buena Conducta</option>
+                <option value="Constancia de Vecindad">Constancia de Vecindad</option>
+            </select>
+            <br>
+            <button type="button" onclick="gen_constancia()">Iniciar Trámite</button>
+            <button type="button" onclick="abrir_modal_tram()">Trámites en espera</button>
+
+            <div id="vistaPreviaConstancia" style="display: none; position: relative; margin-top: 20px; border: 3px solid #1a2e4d; padding: 30px; background: #ffffff; text-align: center; color: #000; font-family: 'Times New Roman', serif; border-radius: 8px;">
+                <div id="selloAprobado" style="display: none; position: absolute; bottom: 20px; right: 20px; border: 4px solid green; color: green; font-size: 2rem; font-weight: bold; padding: 10px 20px; transform: rotate(-15deg); opacity: 0.7; border-radius: 10px; text-transform: uppercase;">Aprobado</div>
+                <h2 style="font-size: 1.8rem; margin-bottom: 20px; text-transform: uppercase; color: #000;">COPACI</h2>
+                <h3 id="tituloConstancia" style="font-size: 1.4rem; margin-bottom: 30px; color: #1a2e4d;"></h3>
+                <p style="text-align: justify; font-size: 1.1rem; line-height: 1.6;">A quien corresponda:<br><br>Se hace constar que el(la) ciudadano(a) <strong><span id="nombreCiudadano"></span></strong>, con domicilio en <strong><span id="direccionCiudadano"></span></strong>, es residente de esta comunidad y se encuentra registrado(a) en el padrón de vecinos de este Consejo.</p>
+                <br><br>
+                <div style="display: flex; justify-content: space-between; margin-top: 40px; font-size: 1rem; text-align: left;">
+                    <div><p><strong>Folio único:</strong></p><p id="folioGenerado" style="font-size: 1.2rem; color: #1a2e4d; font-weight: bold;"></p></div>
+                    <div><p><strong>Fecha de expedición:</strong></p><p id="fechaGenerada"></p></div>
+                </div>
+                <br><br><br>
+                <div style="text-align: center; margin-top: 30px;">
+                    <div style="margin-bottom: 10px;"><img id="imagenFirma" src="" style="display: none; max-height: 100px; margin: 0 auto;"></div>
+                    <p>_________________________________________</p>
+                    <p>Sello y Firma de la Mesa Directiva del COPACI</p>
+                </div>
+            </div>
+            <p id="mensajeTramite" style="margin-top: 15px; font-weight: bold;"></p>
+        </section>
+
+        <section id="reportes">
+            <h3>Reportes de Servicios Públicos</h3>
+            <p>Reporta fallas de luminarias o baches en tu comunidad.</p>
+            <form id="formReporte" style="text-align: left; max-width: 500px; margin: 0 auto;">
+                <label for="tipoReporte">Tipo de reporte:</label>
+                <select id="tipoReporte" required style="padding: 8px; width: 100%; font-family: 'Times New Roman'; border: 2px solid #1a2e4d; border-radius: 6px;">
+                    <option value="Luminaria">Luminaria descompuesta</option>
+                    <option value="Bache">Bache en la calle</option>
+                </select>
+                <br><br>
+                <label for="ubicacionReporte">Ubicación / Calle:</label>
+                <input type="text" id="ubicacionReporte" placeholder="Ej. Calle Juárez entre Av. Hidalgo y Morelos" required style="padding: 8px; width: 100%; font-family: 'Times New Roman'; border: 2px solid #1a2e4d; border-radius: 6px;">
+                <br><br>
+                <label for="descripcionReporte">Descripción del problema:</label>
+                <textarea id="descripcionReporte" required style="padding: 8px; width: 100%; font-family: 'Times New Roman'; border: 2px solid #1a2e4d; border-radius: 6px; height: 80px;"></textarea>
+                <br><br>
+                <button type="submit">Enviar Reporte</button>
+            </form>
+            <p id="mensajeReporte" style="margin-top: 15px; font-weight: bold;"></p>
+        </section>
+
+        <section id="eventos">
+            <h3>Eventos de la Comunidad</h3>
+            <p>Consulta los eventos disponibles en tu comunidad.</p>
+            <button type="button" onclick="ver_eventos_ciu()">Ver eventos aprobados</button>
+            <div id="listaEventosCiudadano" style="margin-top: 20px; text-align: left;"></div>
+        </section>
+
+        <section id="avisos">
+            <h3>Avisos de la Comunidad</h3>
+            <p>Mantente informado sobre los anuncios del COPACI y el Administrador.</p>
+            <button type="button" onclick="ver_avisos_ciu()">Ver avisos recientes</button>
+            <div id="listaAvisosCiudadano" style="margin-top: 20px; text-align: left;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>COPACI - Panel del Ciudadano</p>
+        <p>© 2025</p>
+    </footer>
+
+    <div id="modalTramites" class="modal">
+        <div class="modal-content">
+            <h3 style="color: #1a2e4d; margin-bottom: 15px;">Mis Trámites</h3>
+            <div id="listaTramitesCiudadano"></div>
+            <button type="button" onclick="cerrar_modal_tram()" style="width: 100%; margin-top: 15px;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        let tram_cache = [];
+
+        // Obtiene el usuario activo o usa uno por defecto para pruebas
+        function obtener_usr() {
+            return JSON.parse(localStorage.getItem("usuarioActivo")) || {
+                nombre: "Ciudadano Invitado",
+                correo: "ciudadano@copaci.local",
+                direccion: "Comunidad COPACI"
+            };
+        }
+
+        // Registra una solicitud de membresía en MySQL vía ciudadano_api.php
+        function solicitar_mem() {
+            let u = obtener_usr();
+            let fol = "PAGO-" + Math.floor(Math.random() * 9000 + 1000);
+            let fec = new Date().toISOString().slice(0, 10);
+            let fd = new FormData();
+            fd.append("accion", "guardar_membresia");
+            fd.append("ciudadano", u.nombre);
+            fd.append("correo", u.correo);
+            fd.append("folio", fol);
+            fd.append("fecha", fec);
+
+            fetch("ciudadano_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    alert(res.ok ? "✅ Solicitud guardada. Folio: " + fol : res.msg);
+                    ver_mem();
+                });
+        }
+
+        // Consulta membresías y cupones desde MySQL
+        function ver_mem() {
+            let u = obtener_usr();
+            let box = document.getElementById("vistaMembresia");
+            Promise.all([
+                fetch("ciudadano_api.php?accion=listar&tabla=membresias").then(r => r.json()),
+                fetch("ver_admin_json.php?tabla=cupones").then(r => r.json())
+            ]).then(([mems, cups]) => {
+                let m = mems.find(x => x.correo === u.correo || x.ciudadano === u.nombre);
+                let cup_html = cups.length
+                    ? "<h4 style='margin-top:15px;'>🎁 Cupones disponibles:</h4>" + cups.map(c => `<div class="cupon"><strong>${c.titulo}</strong><p style="margin:0;">Tienda: ${c.tienda}</p></div>`).join("")
+                    : "<p>No hay cupones registrados aún.</p>";
+                box.innerHTML = m
+                    ? `<div class="tarjeta_ciu"><h4>Membresía registrada</h4><p><strong>Folio:</strong> ${m.folio}</p><p><strong>Fecha:</strong> ${m.fecha}</p></div>${cup_html}`
+                    : `<p>No tienes membresía registrada aún.</p>${cup_html}`;
+            });
+        }
+
+        // Genera y guarda un trámite en la tabla tramites de MySQL
+        function gen_constancia() {
+            let u = obtener_usr();
+            let tip = document.getElementById("tipoDocumento").value;
+            let fol = "FOL-" + Math.floor(Math.random() * 900000 + 100000);
+            let fec = new Date().toISOString().slice(0, 10);
+
+            document.getElementById("tituloConstancia").textContent = tip.toUpperCase();
+            document.getElementById("nombreCiudadano").textContent = u.nombre;
+            document.getElementById("direccionCiudadano").textContent = u.direccion;
+            document.getElementById("folioGenerado").textContent = fol;
+            document.getElementById("fechaGenerada").textContent = fec;
+            document.getElementById("selloAprobado").style.display = "none";
+            document.getElementById("imagenFirma").style.display = "none";
+            document.getElementById("vistaPreviaConstancia").style.display = "block";
+
+            let fd = new FormData();
+            fd.append("accion", "guardar_tramite");
+            fd.append("folio", fol);
+            fd.append("ciudadano", u.nombre);
+            fd.append("tipo", tip);
+            fd.append("fecha", fec);
+
+            fetch("ciudadano_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    let msg = document.getElementById("mensajeTramite");
+                    msg.textContent = res.ok ? "✅ Trámite guardado en BD. Folio: " + fol : res.msg;
+                    msg.style.color = res.ok ? "green" : "red";
+                });
+        }
+
+        // Abre el modal con los trámites guardados en MySQL
+        function abrir_modal_tram() {
+            let u = obtener_usr();
+            let box = document.getElementById("listaTramitesCiudadano");
+            fetch("ciudadano_api.php?accion=listar&tabla=tramites")
+                .then(r => r.json())
+                .then(lista => {
+                    tram_cache = lista.filter(t => t.ciudadano === u.nombre);
+                    box.innerHTML = tram_cache.length
+                        ? tram_cache.map((t, i) => `<div class="item-tramite" onclick="ver_tram_sel(${i}); cerrar_modal_tram();"><h4>Folio: ${t.folio}</h4><p><strong>Documento:</strong> ${t.tipo}</p><p><strong>Fecha:</strong> ${t.fecha}</p></div>`).join("")
+                        : "<p>No tienes trámites registrados aún.</p>";
+                    document.getElementById("modalTramites").style.display = "flex";
+                });
+        }
+
+        // Cierra el modal de trámites
+        function cerrar_modal_tram() {
+            document.getElementById("modalTramites").style.display = "none";
+        }
+
+        // Muestra la vista previa del trámite seleccionado
+        function ver_tram_sel(idx) {
+            let t = tram_cache[idx];
+            let u = obtener_usr();
+            if (!t) return;
+            document.getElementById("tituloConstancia").textContent = t.tipo.toUpperCase();
+            document.getElementById("nombreCiudadano").textContent = u.nombre;
+            document.getElementById("direccionCiudadano").textContent = u.direccion;
+            document.getElementById("folioGenerado").textContent = t.folio;
+            document.getElementById("fechaGenerada").textContent = t.fecha;
+            if (t.firma) {
+                document.getElementById("selloAprobado").style.display = "block";
+                document.getElementById("imagenFirma").src = t.firma;
+                document.getElementById("imagenFirma").style.display = "block";
+            } else {
+                document.getElementById("selloAprobado").style.display = "none";
+                document.getElementById("imagenFirma").style.display = "none";
+            }
+            document.getElementById("vistaPreviaConstancia").style.display = "block";
+        }
+
+        // Carga las opiniones desde MySQL
+        function cargar_op_ciu() {
+            let u = obtener_usr();
+            let box = document.getElementById("listaOpinionesCiudadano");
+            fetch("ciudadano_api.php?accion=listar&tabla=opiniones")
+                .then(r => r.json())
+                .then(ops => {
+                    let mias = ops.filter(o => o.autor === u.nombre || o.autor.includes(u.nombre));
+                    box.innerHTML = mias.length
+                        ? mias.map(o => `<div class="tarjeta_ciu"><h4>${o.autor}</h4><p>"${o.texto}"</p>${o.respuesta ? `<p><strong>Respuesta:</strong> ${o.respuesta}</p>` : "<p><em>(Aún sin respuesta)</em></p>"}</div>`).join("")
+                        : "<p>No has enviado ninguna opinión aún.</p>";
+                });
+        }
+
+        // Consulta los eventos registrados en la tabla eventos de MySQL
+        function ver_eventos_ciu() {
+            let box = document.getElementById("listaEventosCiudadano");
+            fetch("ciudadano_api.php?accion=listar&tabla=eventos")
+                .then(r => r.json())
+                .then(evs => {
+                    box.innerHTML = evs.length
+                        ? evs.map(e => `<div class="tarjeta_ciu"><h4>🎉 ${e.nombre}</h4><p><strong>Fecha:</strong> ${e.fecha}</p><p><strong>Solicita:</strong> ${e.solicitante}</p><p>${e.descripcion}</p></div>`).join("")
+                        : "<p>No hay eventos registrados por el momento.</p>";
+                });
+        }
+
+        // Consulta los avisos publicados en la tabla avisos de MySQL
+        function ver_avisos_ciu() {
+            let box = document.getElementById("listaAvisosCiudadano");
+            fetch("ver_admin_json.php?tabla=avisos")
+                .then(r => r.json())
+                .then(avs => {
+                    box.innerHTML = avs.length
+                        ? avs.map(a => `<div class="tarjeta_ciu"><strong>Publicado por: ${a.autor || "Admin"}</strong><h4>📢 ${a.titulo}</h4><p><small>${a.fecha || ""}</small></p><p>${a.contenido}</p></div>`).join("")
+                        : "<p>No hay avisos publicados por el momento.</p>";
+                });
+        }
+
+        document.getElementById("formReporte").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let u = obtener_usr();
+            let tip = document.getElementById("tipoReporte").value;
+            let ubi = document.getElementById("ubicacionReporte").value.trim();
+            let des = document.getElementById("descripcionReporte").value.trim();
+            let fd = new FormData();
+            fd.append("accion", "guardar_reporte");
+            fd.append("nombre", u.nombre);
+            fd.append("correo", u.correo);
+            fd.append("descripcion", `[${tip} - ${ubi}] ${des}`);
+            fd.append("fecha", new Date().toISOString().slice(0, 10));
+
+            fetch("ciudadano_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    let msg = document.getElementById("mensajeReporte");
+                    msg.textContent = res.ok ? "✅ " + res.msg : res.msg;
+                    msg.style.color = res.ok ? "green" : "red";
+                    if (res.ok) document.getElementById("formReporte").reset();
+                });
+        });
+
+        document.getElementById("formOpinion").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let u = obtener_usr();
+            let txt = document.getElementById("textoOpinion").value.trim();
+            let fd = new FormData();
+            fd.append("accion", "guardar_opinion");
+            fd.append("autor", u.nombre);
+            fd.append("texto", txt);
+
+            fetch("ciudadano_api.php", { method: "POST", body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    let msg = document.getElementById("mensajeOpinion");
+                    msg.textContent = res.ok ? "✅ " + res.msg : res.msg;
+                    msg.style.color = res.ok ? "green" : "red";
+                    if (res.ok) {
+                        document.getElementById("formOpinion").reset();
+                        cargar_op_ciu();
+                    }
+                });
+        });
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let u = obtener_usr();
+            document.getElementById("saludoBienvenida").textContent = "Bienvenido, " + u.nombre;
+            cargar_op_ciu();
+        });
+    </script>
+</body>
+</html>

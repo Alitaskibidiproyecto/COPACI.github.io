@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administrador - COPACI</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="encabezado_admin">
+        <h1>COPACI</h1>
+        <p>Panel de Administrador</p>
+
+        <!-- Muestra avisos pendientes al hacer clic -->
+        <div class="campana-container" onclick="ver_notif()">
+            <span class="campana-icono">🔔</span>
+            <span id="badge_notif" class="campana-badge">!</span>
+        </div>
+
+        <nav>
+            <ul>
+                <li><a href="#usuarios">Usuarios</a></li>
+                <li><a href="#opiniones">Opiniones</a></li>
+                <li><a href="#eventos">Eventos</a></li>
+                <li><a href="#avisos">Avisos</a></li>
+                <li><a href="#informes">Informes</a></li>
+                <li><a href="#documentos">Documentos</a></li>
+                <li><a href="#reportes">Reportes</a></li>
+                <li><a href="#visualizaciones">Visualizaciones</a></li>
+                <li><a href="#membresia">Membresía</a></li>
+            </ul>
+        </nav>
+        <a href="index.html"><button type="button">CERRAR SESIÓN</button></a>
+    </header>
+
+    <main>
+        <h2>Bienvenido, Administrador</h2>
+        <p>Desde aquí puedes gestionar todo el sistema del COPACI.</p>
+
+        <section id="usuarios">
+            <h3>Gestión de Usuarios</h3>
+            <p>Administra el acceso de los ciudadanos y miembros del COPACI.</p>
+            <div class="acciones_fila">
+                <button type="button" class="btn_oscuro" onclick="cargar_usr('ciudadano')">Listado de Ciudadanos</button>
+                <button type="button" class="btn_oscuro" onclick="cargar_usr('copaci')">Listado de COPACIs</button>
+            </div>
+            <div id="lista_usr" class="caja_lista">
+                <p class="texto_ayuda">Selecciona una opción para ver la lista.</p>
+            </div>
+        </section>
+
+        <section id="opiniones">
+            <h3>Opiniones y Comentarios</h3>
+            <p>Revisa y responde las opiniones enviadas por los ciudadanos.</p>
+            <button type="button" onclick="cargar_op()">Ver opiniones recibidas</button>
+            <div id="lista_op" class="lista_izq"></div>
+        </section>
+
+        <section id="eventos">
+            <h3>Solicitud de Eventos</h3>
+            <p>Gestiona las solicitudes de eventos enviadas por los COPACIs.</p>
+            <button type="button" onclick="cargar_ev()">Ver solicitudes</button>
+            <div id="lista_ev" class="lista_izq"></div>
+        </section>
+
+        <section id="avisos">
+            <h3>Avisos a la Comunidad</h3>
+            <p>Publica y administra los avisos dirigidos a los ciudadanos.</p>
+            <div class="caja_form">
+                <input type="text" id="tit_aviso" placeholder="Título del aviso (Ej. Suspensión de agua)">
+                <textarea id="txt_aviso" placeholder="Escribe el mensaje del aviso aquí..."></textarea>
+                <button type="button" class="btn_oscuro" onclick="pub_aviso()">Publicar aviso</button>
+            </div>
+            <button type="button" onclick="cargar_avisos()">Ver todos los avisos</button>
+            <div id="lista_avisos" class="lista_izq"></div>
+        </section>
+
+        <section id="informes">
+            <h3>Revisión de Informes</h3>
+            <p>Revisa los informes redactados y firmados por el COPACI. Aprueba o rechaza con comentarios.</p>
+            <button type="button" onclick="cargar_inf()">Ver informes recibidos</button>
+            <div id="lista_inf" class="lista_izq"></div>
+        </section>
+
+        <section id="documentos">
+            <h3>Trámite de Documentos</h3>
+            <p>Administra los trámites de documentos solicitados.</p>
+            <div class="acciones_fila">
+                <button type="button" class="btn_oscuro" onclick="cargar_tram('Pendiente')">Ver Trámites en Espera</button>
+                <button type="button" class="btn_oscuro" onclick="cargar_tram('Aprobado')">Ver Trámites Aprobados</button>
+            </div>
+            <div id="div_buscar" class="oculto">
+                <input type="text" id="inp_buscar" onkeyup="filtrar_tram()" placeholder="Buscar por nombre del ciudadano...">
+            </div>
+            <div id="lista_tram" class="lista_izq"></div>
+        </section>
+
+        <section id="reportes">
+            <h3>Reportes</h3>
+            <p>Consulta y guarda reportes con firma en la base de datos.</p>
+            <!-- Envía un reporte con firma digital a guardar_reporte.php -->
+            <form id="f_rep" action="guardar_reporte.php" method="POST" class="caja_form">
+                <input type="hidden" name="tipo" value="reporte">
+                <input type="text" name="nombre" placeholder="Nombre del ciudadano" required>
+                <input type="email" name="correo" placeholder="Correo electrónico" required>
+                <textarea name="descripcion" placeholder="Descripción del reporte..." required></textarea>
+                <input type="date" name="fecha" required>
+                <input type="hidden" name="firma" id="firma_input">
+                <button type="button" class="btn_oscuro" onclick="abrir_firma('reporte', -1)">Firmar reporte</button>
+                <button type="submit" class="btn_oscuro">Guardar en BD</button>
+            </form>
+            <button type="button" onclick="cargar_rep()">Ver reportes</button>
+            <div id="lista_rep" class="lista_izq"></div>
+        </section>
+
+        <section id="visualizaciones">
+            <h3>Visualizaciones y Estadísticas</h3>
+            <p>Consulta el resumen de actividad en la plataforma.</p>
+            <div class="stats_fila">
+                <div class="stat_card">
+                    <h4>Trámites</h4>
+                    <p id="stat_tram">0</p>
+                </div>
+                <div class="stat_card">
+                    <h4>Reportes</h4>
+                    <p id="stat_rep">0</p>
+                </div>
+                <div class="stat_card">
+                    <h4>Usuarios</h4>
+                    <p id="stat_usr">0</p>
+                </div>
+            </div>
+            <button type="button" onclick="hacer_grafica()">Generar reporte visual (Gráfica)</button>
+            <div id="box_grafica" class="grafica-container oculto">
+                <canvas id="miGrafica"></canvas>
+            </div>
+        </section>
+
+        <section id="membresia">
+            <h3>Administración de Membresías y Cupones</h3>
+            <p>Registra pagos de membresías y publica cupones para tiendas locales.</p>
+            <div class="acciones_fila">
+                <button type="button" class="btn_oscuro" onclick="cargar_mem()">Ver Solicitudes y Miembros</button>
+                <button type="button" class="btn_oscuro" onclick="toggle_cupon()">Publicar Nuevo Cupón</button>
+                <button type="button" class="btn_oscuro" onclick="cargar_cupones()">Ver Cupones</button>
+            </div>
+            <div id="form_cupon" class="caja_form oculto">
+                <h4>Crear Cupón de Descuento</h4>
+                <input type="text" id="tit_cupon" placeholder="Ej. 10% de descuento en Tortillería">
+                <input type="text" id="tie_cupon" placeholder="Nombre de la tienda (Ej. Tortillería La Esperanza)">
+                <button type="button" class="btn_oscuro" onclick="pub_cupon()">Publicar Cupón</button>
+            </div>
+            <div id="lista_mem" class="lista_izq"></div>
+            <div id="lista_cupones" class="lista_izq"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>COPACI - Panel de Administrador</p>
+        <p>© 2025</p>
+    </footer>
+
+    <!-- Modal para dibujar y guardar la firma en base64 -->
+    <div id="modalFirma" class="modal">
+        <div class="modal-content">
+            <h3>Firmar Constancia / Reporte</h3>
+            <p class="sub_modal">Dibuja tu firma con el mouse para oficializar el registro.</p>
+            <canvas id="lienzoFirma" width="400" height="200"></canvas>
+            <div class="modal_btns">
+                <button type="button" class="btn_limpiar" onclick="limpiar_lienzo()">Limpiar</button>
+                <button type="button" class="btn_oscuro" onclick="guardar_firma()">Guardar Firma</button>
+                <button type="button" class="btn_cancelar" onclick="cerrar_modal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tipo_firma = "";
+        let idx_firma = -1;
+        let graf = null;
+        let canvas = document.getElementById("lienzoFirma");
+        let ctx = canvas.getContext("2d");
+        let dibujando = false;
+
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#000";
+
+        // Dibuja el trazo de la firma en el lienzo
+        function trazar(e) {
+            if (!dibujando) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        }
+
+        // Limpia el lienzo de firma
+        function limpiar_lienzo() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Abre el modal de firma para trámites, eventos o reportes
+        function abrir_firma(tipo, idx) {
+            tipo_firma = tipo;
+            idx_firma = idx;
+            document.getElementById("modalFirma").style.display = "flex";
+        }
+
+        // Cierra el modal de firma
+        function cerrar_modal() {
+            document.getElementById("modalFirma").style.display = "none";
+            limpiar_lienzo();
+        }
+
+        // Guarda la firma en base64 en el formulario o registro correspondiente
+        function guardar_firma() {
+            let b64 = canvas.toDataURL("image/png");
+            if (tipo_firma === "reporte") {
+                document.getElementById("firma_input").value = b64;
+            } else if (tipo_firma === "tramite") {
+                let tram = JSON.parse(localStorage.getItem("tramitesCOPACI")) || [];
+                tram[idx_firma].firmaAdmin = b64;
+                tram[idx_firma].estado = "Aprobado ✅";
+                localStorage.setItem("tramitesCOPACI", JSON.stringify(tram));
+                cargar_tram("Pendiente");
+            } else if (tipo_firma === "evento") {
+                let ev = JSON.parse(localStorage.getItem("eventosCOPACI")) || [];
+                ev[idx_firma].firmaAdmin = b64;
+                ev[idx_firma].estado = "Aprobado ✅";
+                localStorage.setItem("eventosCOPACI", JSON.stringify(ev));
+                cargar_ev();
+            }
+            cerrar_modal();
+        }
+
+        // Actualiza los contadores de estadísticas del panel
+        function cargar_stats() {
+            let tram = JSON.parse(localStorage.getItem("tramitesCOPACI")) || [];
+            let rep = JSON.parse(localStorage.getItem("reportesCOPACI")) || [];
+            let usr = JSON.parse(localStorage.getItem("usuariosCOPACI")) || [];
+            document.getElementById("stat_tram").textContent = tram.length;
+            document.getElementById("stat_rep").textContent = rep.length;
+            document.getElementById("stat_usr").textContent = usr.length;
+        }
+
+        // Genera o actualiza la gráfica de actividad
+        function hacer_grafica() {
+            document.getElementById("box_grafica").style.display = "block";
+            cargar_stats();
+            let tram = JSON.parse(localStorage.getItem("tramitesCOPACI")) || [];
+            let rep = JSON.parse(localStorage.getItem("reportesCOPACI")) || [];
+            let d = [
+                tram.filter(t => t.estado === "Pendiente").length,
+                tram.filter(t => t.estado.includes("Aprobado")).length,
+                rep.filter(r => r.estado === "Pendiente").length,
+                rep.filter(r => r.estado.includes("Resuelto")).length
+            ];
+            if (graf) graf.destroy();
+            graf = new Chart(document.getElementById("miGrafica").getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: ["Trámites Pend.", "Trámites Aprob.", "Reportes Pend.", "Reportes Res."],
+                    datasets: [{ label: "Cantidad", data: d, backgroundColor: ["#d9534f", "#5cb85c", "#f0ad4e", "#337ab7"] }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+            });
+        }
+
+        // Filtra usuarios por rol
+        function cargar_usr(rol) {
+            let usr = JSON.parse(localStorage.getItem("usuariosCOPACI")) || [];
+            let box = document.getElementById("lista_usr");
+            let list = usr.filter(u => u.rol === rol);
+            box.innerHTML = list.length ? list.map(u => `<div class="fila-usuario"><div><strong>${u.nombre}</strong><br><span class="dato_suave">${u.correo} | ${u.direccion || ""}</span></div></div>`).join("") : `<p>No hay ${rol}s registrados.</p>`;
+        }
+
+        // Muestra notificaciones pendientes
+        function ver_notif() {
+            localStorage.removeItem("recordatorioAdmin");
+            document.getElementById("badge_notif").style.display = "none";
+            alert("🔔 Revisa tus trámites pendientes.");
+            cargar_tram("Pendiente");
+        }
+
+        // Filtra trámites por nombre escrito
+        function filtrar_tram() {
+            let txt = document.getElementById("inp_buscar").value.toLowerCase();
+            document.querySelectorAll(".tramite-card").forEach(c => {
+                c.style.display = c.getAttribute("data-nombre").includes(txt) ? "block" : "none";
+            });
+        }
+
+        // Carga trámites según estado
+        function cargar_tram(est) {
+            let box = document.getElementById("lista_tram");
+            document.getElementById("div_buscar").style.display = est === "Aprobado" ? "block" : "none";
+            let tram = (JSON.parse(localStorage.getItem("tramitesCOPACI")) || []).filter(t => t.estado.includes(est));
+            box.innerHTML = tram.length ? tram.map((t, i) => `<div class="tramite-card tarjeta" data-nombre="${t.ciudadano.toLowerCase()}"><h4>Folio: ${t.folio}</h4><p><strong>Solicita:</strong> ${t.ciudadano} (${t.tipo})</p><p><strong>Estado:</strong> ${t.estado}</p>${t.estado === "Pendiente" ? `<button type="button" class="btn_oscuro" onclick="abrir_firma('tramite',${i})">Firmar y Aprobar</button>` : ""}</div>`).join("") : `<p>No hay trámites ${est.toLowerCase()}s.</p>`;
+        }
+
+        // Carga eventos solicitados
+        function cargar_ev() {
+            let ev = JSON.parse(localStorage.getItem("eventosCOPACI")) || [];
+            let box = document.getElementById("lista_ev");
+            box.innerHTML = ev.length ? ev.map((e, i) => `<div class="tarjeta"><h4>Evento: ${e.nombre}</h4><p><strong>Solicita:</strong> ${e.solicitante} (${e.fecha})</p><p><strong>Estado:</strong> ${e.estado}</p>${e.estado === "Pendiente" ? `<button type="button" class="btn_oscuro" onclick="abrir_firma('evento',${i})">Firmar Constancia</button>` : ""}</div>`).join("") : "<p>No hay solicitudes de eventos.</p>";
+        }
+
+        // Carga opiniones recibidas
+        function cargar_op() {
+            let op = JSON.parse(localStorage.getItem("opinionesCOPACI")) || [];
+            document.getElementById("lista_op").innerHTML = op.length ? op.map(o => `<div class="tarjeta"><h4>${o.autor} (${o.fecha})</h4><p>"${o.texto}"</p></div>`).join("") : "<p>No hay opiniones recibidas.</p>";
+        }
+
+        // Envía el aviso nuevo a guardar_admin.php para guardarlo en MySQL
+        function pub_aviso() {
+            let tit = document.getElementById("tit_aviso").value.trim();
+            let txt = document.getElementById("txt_aviso").value.trim();
+            if (!tit || !txt) return alert("Completa título y aviso.");
+
+            let fd = new FormData();
+            fd.append("tipo", "aviso");
+            fd.append("titulo", tit);
+            fd.append("contenido", txt);
+            fd.append("autor", "Admin");
+
+            fetch("guardar_admin.php", { method: "POST", body: fd })
+                .then(r => r.text())
+                .then(msg => {
+                    alert(msg);
+                    document.getElementById("tit_aviso").value = "";
+                    document.getElementById("txt_aviso").value = "";
+                    cargar_avisos();
+                });
+        }
+
+        // Consulta los avisos guardados en MySQL y los muestra en lista_avisos
+        function cargar_avisos() {
+            let box = document.getElementById("lista_avisos");
+            fetch("ver_admin_json.php?tabla=avisos")
+                .then(r => r.json())
+                .then(av => {
+                    box.innerHTML = av.length ? av.map(a => `
+                        <div class="tarjeta">
+                            <h4>${a.titulo}</h4>
+                            <p>${a.contenido}</p>
+                            <small>${a.autor || "Admin"} - ${a.fecha || ""}</small>
+                        </div>
+                    `).join("") : "<p>No hay avisos publicados aún.</p>";
+                });
+        }
+
+        // Carga informes recibidos
+        function cargar_inf() {
+            let inf = JSON.parse(localStorage.getItem("informesCOPACI")) || [];
+            document.getElementById("lista_inf").innerHTML = inf.length ? inf.map(i => `<div class="tarjeta"><h4>${i.titulo}</h4><p>${i.contenido}</p>${i.firmaCopaci ? `<img src="${i.firmaCopaci}" class="firma_img">` : ""}</div>`).join("") : "<p>No hay informes recibidos aún.</p>";
+        }
+
+        // Carga reportes desde MySQL y muestra la firma como imagen
+        function cargar_rep() {
+            let box = document.getElementById("lista_rep");
+            fetch("ver_reportes_json.php")
+                .then(r => r.json())
+                .then(rep => {
+                    box.innerHTML = rep.length ? rep.map(r => `
+                        <div class="tarjeta">
+                            <h4>#${r.id} - ${r.nombre}</h4>
+                            <p><strong>Correo:</strong> ${r.correo} | <strong>Fecha:</strong> ${r.fecha}</p>
+                            <p>${r.descripcion}</p>
+                            ${r.firma ? `<img src="${r.firma}" alt="Firma" class="firma_img">` : ""}
+                        </div>
+                    `).join("") : "<p>No hay reportes.</p>";
+                });
+        }
+
+        // Carga membresías
+        function cargar_mem() {
+            let mem = JSON.parse(localStorage.getItem("membresiasCOPACI")) || [];
+            document.getElementById("lista_mem").innerHTML = mem.length ? mem.map(m => `<div class="tarjeta"><h4>${m.ciudadano}</h4><p>Estado: ${m.estado}</p></div>`).join("") : "<p>No hay solicitudes de membresía.</p>";
+        }
+
+        // Muestra u oculta el formulario de cupones
+        function toggle_cupon() {
+            let f = document.getElementById("form_cupon");
+            f.style.display = f.style.display === "block" ? "none" : "block";
+        }
+
+        // Envía el cupón nuevo a guardar_admin.php para guardarlo en MySQL
+        function pub_cupon() {
+            let tit = document.getElementById("tit_cupon").value.trim();
+            let tie = document.getElementById("tie_cupon").value.trim();
+            if (!tit || !tie) return alert("Completa cupón y tienda.");
+
+            let fd = new FormData();
+            fd.append("tipo", "cupon");
+            fd.append("folio", "CUP-" + Date.now().toString().slice(-5));
+            fd.append("titulo", tit);
+            fd.append("tienda", tie);
+
+            fetch("guardar_admin.php", { method: "POST", body: fd })
+                .then(r => r.text())
+                .then(msg => {
+                    alert(msg);
+                    document.getElementById("tit_cupon").value = "";
+                    document.getElementById("tie_cupon").value = "";
+                    cargar_cupones();
+                });
+        }
+
+        // Consulta los cupones guardados en MySQL y los muestra en lista_cupones
+        function cargar_cupones() {
+            let box = document.getElementById("lista_cupones");
+            fetch("ver_admin_json.php?tabla=cupones")
+                .then(r => r.json())
+                .then(cup => {
+                    box.innerHTML = cup.length ? cup.map(c => `
+                        <div class="tarjeta">
+                            <strong>${c.titulo}</strong> - ${c.tienda}
+                            ${c.folio ? `<br><small>Folio: ${c.folio}</small>` : ""}
+                        </div>
+                    `).join("") : "<p>No hay cupones publicados aún.</p>";
+                });
+        }
+
+        canvas.addEventListener("mousedown", (e) => { dibujando = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+        canvas.addEventListener("mousemove", trazar);
+        window.addEventListener("mouseup", () => { dibujando = false; });
+        document.addEventListener("DOMContentLoaded", () => {
+            cargar_stats();
+            if (localStorage.getItem("recordatorioAdmin") === "true") {
+                document.getElementById("badge_notif").style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>
