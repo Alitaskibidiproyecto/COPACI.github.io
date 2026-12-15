@@ -7,8 +7,8 @@
 
 body {
     font-family: "Times New Roman", Times, serif;
-    background-color: #f0f7f0;   /* verde muy clarito */
-    color: #1a4d1a;              /* verde oscuro */
+    background-color: #f0f7f0;
+    color: #1a4d1a;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -16,8 +16,8 @@ body {
 
 /* ====== ENCABEZADO ====== */
 header {
-    background-color: #1a4d1a;   /* verde opaco */
-    color: #a7e8a7;              /* verde claro opaco */
+    background-color: #1a4d1a;
+    color: #a7e8a7;
     text-align: center;
     padding: 25px 15px;
     border-bottom: 4px solid #a7e8a7;
@@ -26,7 +26,6 @@ header {
 header h1 {
     font-size: 2.5rem;
     letter-spacing: 4px;
-    font-family: "Times New Roman", Times, serif;
 }
 
 header p {
@@ -68,7 +67,6 @@ nav a:hover {
     box-shadow: 0 0 10px rgba(167, 232, 167, 0.8);
 }
 
-/* Botón cerrar sesión */
 header button {
     margin-top: 15px;
     font-family: "Times New Roman", Times, serif;
@@ -108,35 +106,19 @@ main > h2 {
     margin-bottom: 8px;
 }
 
-/* Brillitos a los lados del título principal */
 main > h2::before,
 main > h2::after {
     content: "✦";
     color: #a7e8a7;
     font-size: 1.6rem;
-    text-shadow:
-        0 0 6px #a7e8a7,
-        0 0 12px #a7e8a7,
-        0 0 20px #a7e8a7;
+    text-shadow: 0 0 6px #a7e8a7, 0 0 12px #a7e8a7, 0 0 20px #a7e8a7;
     animation: brillo 1.8s infinite alternate;
 }
 
 @keyframes brillo {
-    0% {
-        opacity: 0.4;
-        text-shadow: 0 0 4px #a7e8a7;
-    }
-    50% {
-        opacity: 1;
-        text-shadow:
-            0 0 8px #a7e8a7,
-            0 0 16px #a7e8a7,
-            0 0 28px #a7e8a7;
-    }
-    100% {
-        opacity: 0.6;
-        text-shadow: 0 0 6px #a7e8a7;
-    }
+    0% { opacity: 0.4; text-shadow: 0 0 4px #a7e8a7; }
+    50% { opacity: 1; text-shadow: 0 0 8px #a7e8a7, 0 0 16px #a7e8a7, 0 0 28px #a7e8a7; }
+    100% { opacity: 0.6; text-shadow: 0 0 6px #a7e8a7; }
 }
 
 main > p {
@@ -146,7 +128,7 @@ main > p {
     margin-bottom: 30px;
 }
 
-/* ====== SECCIONES ====== */
+/* ====== SECCIONES, TARJETAS Y MODAL ====== */
 section {
     background-color: #fafffa;
     border: 3px solid #a7e8a7;
@@ -155,7 +137,7 @@ section {
     margin-bottom: 25px;
     text-align: left;
     box-shadow: 0 6px 18px rgba(26, 77, 26, 0.15);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease;
 }
 
 section:hover {
@@ -178,7 +160,6 @@ section p {
     margin-bottom: 15px;
 }
 
-/* ====== BOTONES DE LAS SECCIONES ====== */
 section button {
     font-family: "Times New Roman", Times, serif;
     font-size: 0.95rem;
@@ -195,8 +176,44 @@ section button {
 section button:hover {
     background-color: #a7e8a7;
     color: #1a4d1a;
-    box-shadow: 0 0 12px rgba(167, 232, 167, 0.9);
     transform: scale(1.03);
+}
+
+.tarjeta_cop {
+    border: 2px solid #a7e8a7;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+#lienzoFirmaCopaci {
+    border: 2px dashed #1a4d1a;
+    border-radius: 8px;
+    cursor: crosshair;
+    background-color: #f9f9f9;
+    margin: 15px 0;
 }
 
 /* ====== PIE DE PÁGINA ====== */
@@ -208,16 +225,4 @@ footer {
     font-size: 0.95rem;
     border-top: 4px solid #a7e8a7;
     font-style: italic;
-}
-
-button:hover {
-    font-family: "Times New Roman", Times, serif;
-    padding: 9px 18px;
-    margin: 5px 6px 5px 0;
-    background-color: #1a4d1a;
-    color: #a7e8a7;
-    border: 2px solid #a7e8a7;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.3s ease;
 }
